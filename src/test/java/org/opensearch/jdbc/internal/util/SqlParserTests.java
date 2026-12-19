@@ -68,6 +68,17 @@ class SqlParserTests {
 
     @ParameterizedTest
     @ValueSource(strings = {
+            "select 1-",
+            "select 1/",
+            "select X from table where Y='?'-",
+            "select X from table where Y='?'/"
+    })
+    void testTrailingHyphenOrSlash(String sql) {
+        assertEquals(0, SqlParser.countParameterMarkers(sql));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
             "select X from table /*",
             "select X,Y /* ? \n ? from table where Y='?'--some comment ?",
             "select X,Y /*unterminated-comment ? \n ? from table where A='?' and B='unterminated-literal --some comment \n and c=?"
