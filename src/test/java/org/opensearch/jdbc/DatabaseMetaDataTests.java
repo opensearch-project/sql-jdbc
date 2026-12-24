@@ -369,6 +369,14 @@ public class DatabaseMetaDataTests {
     }
     
     @Test
+    void testGetColumnsWithTrailingHyphenPattern() throws Exception {
+        Connection con = getMockConnection();
+        ColumnMetadataStatement stmt = new ColumnMetadataStatement((ConnectionImpl)con, "people-detection-poc-", null, NoOpLogger.INSTANCE);
+        assertEquals("DESCRIBE TABLES LIKE 'people-detection-poc-'", stmt.sql);
+        assertDoesNotThrow(stmt::close);
+    }
+
+    @Test
     void testGetColumnsWithColumnNamePattern() throws Exception {
         Connection con = getMockConnection();
         

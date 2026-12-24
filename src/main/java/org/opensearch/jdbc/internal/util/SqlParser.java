@@ -41,7 +41,7 @@ public class SqlParser {
     }
 
     private static int locateCommentEnd(String s, char commentStartChar, int commentStartIndex) {
-        if (commentStartIndex + 1 > s.length())
+        if (commentStartIndex + 1 >= s.length())
             return commentStartIndex;
 
         int idx;
