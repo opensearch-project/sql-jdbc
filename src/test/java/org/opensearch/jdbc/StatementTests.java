@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-
 package org.opensearch.jdbc;
 
 import org.opensearch.jdbc.config.ConnectionConfig;
@@ -143,12 +142,22 @@ public class StatementTests implements WireMockServerHelpers {
         InternalServerErrorException ex = assertThrows(
                 InternalServerErrorException.class, () -> st.executeQuery(queryMock.getSql()));
 
-        String expectedDetails = "java.lang.NullPointerException\n\t" +
-                "at java.base/java.lang.Thread.run(Thread.java:844)\n";
+        String expectedDetails = String.join(
+                "\n",
+                "java.lang.NullPointerException",
+                "\tat java.base/java.lang.Thread.run(Thread.java:844)",
+                "");
+
+        String expectedMessage = String.format(
+                "Internal Server Error. Reason: %s. Type: %s. Details: %s",
+                "error reason",
+                "java.lang.NullPointerException",
+                expectedDetails);
 
         assertEquals("error reason", ex.getReason());
         assertEquals("java.lang.NullPointerException", ex.getType());
         assertEquals(expectedDetails, ex.getDetails());
+        assertEquals(expectedMessage, ex.getMessage());
 
         st.close();
         con.close();
