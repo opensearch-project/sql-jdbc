@@ -19,6 +19,7 @@ plugins {
     id 'jacoco'
     id 'maven-publish'
     id 'signing'
+    id 'biz.aQute.bnd.builder' version '6.4.0'
 }
 
 group 'org.opensearch.driver'
@@ -91,8 +92,8 @@ static def getShadowPath(String path) {
 }
 
 jar {
-    enabled = false
-    dependsOn(shadowJar { archiveClassifier = null })
+    enabled = true
+    archiveClassifier = 'plain'
 }
 
 shadowJar {
@@ -116,6 +117,29 @@ shadowJar {
     relocate 'org.joda', getShadowPath('org.joda')
     relocate 'com.fasterxml', getShadowPath('com.fasterxml')
     relocate 'software.amazon', getShadowPath('software.amazon')
+}
+
+jar {
+    bundle {
+        bnd 'Bundle-SymbolicName: org.opensearch.jdbc'
+        bnd 'Export-Package: org.opensearch.jdbc*'
+        bnd 'Import-Package: *'
+    }
+}
+
+task unpackJarManifest(type: Copy) {
+    dependsOn jar
+    from({ zipTree(jar.archiveFile.get().asFile) }) {
+        include 'META-INF/MANIFEST.MF'
+    }
+    into layout.buildDirectory.dir('tmp/bnd-manifest')
+}
+
+shadowJar {
+    dependsOn unpackJarManifest
+    manifest {
+        inheritFrom layout.buildDirectory.file('tmp/bnd-manifest/META-INF/MANIFEST.MF')
+    }
 }
 
 test {
