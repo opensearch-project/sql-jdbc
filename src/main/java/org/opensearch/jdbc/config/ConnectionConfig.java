@@ -456,7 +456,11 @@ public class ConnectionConfig {
 
                 while (enumeration.hasMoreElements()) {
                     String key = (String) enumeration.nextElement();
-                    this.properties.setProperty(key.toLowerCase(), properties.getProperty(key));
+                    Object value = properties.get(key);
+                    if (value == null) {
+                        value = properties.getProperty(key);
+                    }
+                    this.properties.put(key.toLowerCase(), value);
                 }
             }
             return this;
@@ -575,7 +579,7 @@ public class ConnectionConfig {
             }
 
             if (properties != null) {
-                Object value = properties.getProperty(key);
+                Object value = properties.get(key);
                 if (value != null)
                     return value;
             }
