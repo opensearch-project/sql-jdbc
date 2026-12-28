@@ -66,34 +66,31 @@ public class TimestampTypeTests {
 
     @ParameterizedTest
     @MethodSource("numberProvider")
-    void testTimestampFromNumber(Number numericValue) {
+    void testTimestampFromNumber(Number numericValue, long expectedMillis) {
         Timestamp timestamp = Assertions.assertDoesNotThrow(
                 () -> TimestampType.INSTANCE.fromValue(numericValue, null));
-        assertEquals(numericValue.longValue(), timestamp.getTime());
+        assertEquals(expectedMillis, timestamp.getTime());
 
-        // timestamp does not matter when converting from numeric value
         Map<String, Object> conversionParams = new HashMap<>();
         conversionParams.put("calendar", Calendar.getInstance(TimeZone.getTimeZone("PST")));
         timestamp = Assertions.assertDoesNotThrow(
                 () -> TimestampType.INSTANCE.fromValue(numericValue, conversionParams));
-        assertEquals(numericValue.longValue(), timestamp.getTime());
+        assertEquals(expectedMillis, timestamp.getTime());
     }
 
     private static Stream<Arguments> numberProvider() {
         return Stream.of(
-                // longs
-                Arguments.of(1245137332333L),
-                Arguments.of(1420101286778L),
-                Arguments.of(1L),
-                Arguments.of(0L),
-                Arguments.of(-10023456L),
-
-                // ints
-                Arguments.of(1245137332),
-                Arguments.of(1420101286),
-                Arguments.of(1),
-                Arguments.of(0),
-                Arguments.of(-10023456)
+                Arguments.of(1245137332333L, 1245137332333L),
+                Arguments.of(1420101286778L, 1420101286778L),
+                Arguments.of(1736477400L, 1736477400000L),
+                Arguments.of(1L, 1L),
+                Arguments.of(0L, 0L),
+                Arguments.of(-10023456L, -10023456L),
+                Arguments.of(1245137332, 1245137332000L),
+                Arguments.of(1420101286, 1420101286000L),
+                Arguments.of(1, 1L),
+                Arguments.of(0, 0L),
+                Arguments.of(-10023456, -10023456L)
         );
     }
 

@@ -16,7 +16,7 @@ import java.util.TimeZone;
 
 /**
  * Supports returning a java.sql.Timestamp from a String in the
- * JDBC escape format, or a Number value indicating epoch time in millis.
+ * JDBC escape format, or a Number value indicating epoch time in seconds or millis.
  */
 public class TimestampType implements TypeHelper<Timestamp> {
 
@@ -97,7 +97,11 @@ public class TimestampType implements TypeHelper<Timestamp> {
     }
 
     public java.sql.Timestamp asTimestamp(Number value) throws SQLException {
-        return new java.sql.Timestamp(value.longValue());
+        long timestamp = value.longValue();
+        if (timestamp >= 1_000_000_000L && timestamp < 100_000_000_000L) {
+            timestamp *= 1000L;
+        }
+        return new java.sql.Timestamp(timestamp);
     }
 
     @Override
