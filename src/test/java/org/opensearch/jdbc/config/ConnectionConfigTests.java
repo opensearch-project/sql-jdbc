@@ -292,6 +292,19 @@ class ConnectionConfigTests {
     }
 
     @Test
+    void testAwsCredentialsProviderThroughProperties() {
+        Properties properties = new Properties();
+        EnvironmentVariableCredentialsProvider provider =
+                new EnvironmentVariableCredentialsProvider();
+        properties.put(AwsCredentialsProviderProperty.KEY, provider);
+
+        ConnectionConfig config = assertDoesNotThrow(
+                () -> ConnectionConfig.builder().setProperties(properties).build());
+
+        assertSame(provider, config.getAwsCredentialsProvider());
+    }
+
+    @Test
     void testHostnameVerificationConfig() {
         assertCommonBooleanPropertyTests(HostnameVerificationConnectionProperty.KEY, ConnectionConfig::hostnameVerification);
     }
