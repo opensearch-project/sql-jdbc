@@ -48,7 +48,7 @@ public enum OpenSearchType {
     // - scaled_float is internally an OpenSearch long, but treated as Java Double here
     // - ISO8601 representation of DateTime values as yyyy-mm-ddThh:mm:ss.mmmZ ~ 24 chars
 
-    // Some Types not fully supported yet: VARBINARY, GEO_POINT, NESTED
+    // Some Types not fully supported yet: VARBINARY, NESTED
     BOOLEAN(JDBCType.BOOLEAN, Boolean.class, 1, 1, false),
     BYTE(JDBCType.TINYINT, Byte.class, 3, 5, true),
     SHORT(JDBCType.SMALLINT, Short.class, 5, 6, true),
@@ -62,6 +62,8 @@ public enum OpenSearchType {
     TEXT(JDBCType.VARCHAR, String.class, Integer.MAX_VALUE, 0, false),
     STRING(JDBCType.VARCHAR, String.class, Integer.MAX_VALUE, 0, false),
     IP(JDBCType.VARCHAR, String.class, 15, 0, false),
+
+    GEO_POINT(JDBCType.VARCHAR, String.class, Integer.MAX_VALUE, 0, false),
     NESTED(JDBCType.STRUCT, null, 0, 0, false),
     OBJECT(JDBCType.STRUCT, Struct.class, 0, 0, false),
     DATE(JDBCType.DATE, Date.class, 10, 10, false),
